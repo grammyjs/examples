@@ -87,7 +87,7 @@ and
 ## [Queued File Generation (Node.js) »](./setups/queued-fractal)
 
 Queue a fractal from a private chat, render it in a separate process and
-repeat the command to receive the SVG. You can try it without a bot token.
+repeat the command to receive the SVG, even after the bot restarts.
 
 ## [Deno Deploy Example »](./setups/deno-deploy)
 

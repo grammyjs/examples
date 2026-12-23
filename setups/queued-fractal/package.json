@@ -1,6 +1,7 @@
 {
     "private": true,
     "scripts": {
+        "start": "node main.mjs",
         "setup": "primitive-first-worker --init --from ./render.mjs#render",
         "work": "node first-job/worker.mjs work-next"
     },
