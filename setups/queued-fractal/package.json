@@ -1,0 +1,13 @@
+{
+    "private": true,
+    "scripts": {
+        "setup": "primitive-first-worker --init --from ./render.mjs#render",
+        "work": "node first-job/worker.mjs work-next"
+    },
+    "dependencies": {
+        "grammy": "1.48.0"
+    },
+    "devDependencies": {
+        "@primitivesystemsdev/first-worker": "0.3.0"
+    }
+}
