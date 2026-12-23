@@ -84,6 +84,11 @@ orchestrated together, including
 and
 [`routers`](https://grammy.dev/plugins/router.html#combining-routers-with-sessions).
 
+## [Queued File Generation (Node.js) »](./setups/queued-fractal)
+
+Queue a fractal from a private chat and collect the SVG after a separate
+process renders it. Use a laptop or VPS with a persistent local disk.
+
 ## [Deno Deploy Example »](./setups/deno-deploy)
 
 Example bot that can run on [Deno Deploy](https://deno.com/deploy/).
