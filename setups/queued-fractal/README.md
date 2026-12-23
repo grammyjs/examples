@@ -5,18 +5,14 @@ process renders the SVG. Send the same command again to receive the file
 with [`replyWithDocument`](https://grammy.dev/guide/files), even if the
 bot restarted in between.
 
-### Where this works
+### Set up once
 
-Run the bot and worker on the same laptop or VPS with a persistent local
-disk. Both processes need the same SQLite file. This example uses long
-polling and won't work on a serverless host with temporary or read-only
-storage.
+Use macOS or Linux, Node 24.20 or newer on the 24.x line and npm 11.
+The bot and worker share one SQLite file on persistent local disk. This
+example needs two long-running processes on the same machine. It won't work
+in a serverless function with temporary storage.
 
-### Start the bot
-
-Use Node 24.20 or newer on the 24.x line and npm 11. From this directory
-in a fresh checkout, install the dependencies and generate the local
-SQLite worker once. Skip the root install.
+From this directory in a fresh checkout, run
 
 ```sh
 npm install --ignore-scripts --include=dev
@@ -26,41 +22,50 @@ npm run setup
 The setup uses `@primitivesystemsdev/first-worker` to create `first-job/`
 for `render.mjs#render`. Keep `render.mjs` unchanged while using this queue.
 
-Use a dedicated bot from [@BotFather](https://t.me/BotFather). This example
-uses long polling, which removes any existing webhook. Set `BOT_TOKEN` in
-your shell to your bot’s token, keep it private and run
+### Run the bot and worker
 
-```sh
-npm start
-```
-
-Leave the worker stopped. Send `/fractal` in a private chat. You'll get
-`Queued` as soon as SQLite saves the request. Send `/start` to see the bot
-answer while the image is still pending. Repeating `/fractal` leaves
-one pending job.
-
-### Render the file
-
-Open a second terminal in the same directory. The worker needs no bot token.
+Start the worker once in this directory and leave it running. It needs no
+bot token.
 
 ```sh
 npm run work
 ```
 
-Only this command runs `render()`. Once it prints `succeeded` and exits,
-send `/fractal` again. The bot finds the completed request and uses
-`worker.mjs result` to read the saved SVG from SQLite. It sends
-`whole.svg` without starting another render.
+In another terminal in the same directory, set `BOT_TOKEN` for a dedicated
+bot from [@BotFather](https://t.me/BotFather). Keep it private. Long polling
+removes any existing webhook. Start the bot.
 
-To try another view, send `/fractal zoom`, run the worker again and
-repeat `/fractal zoom` to receive `zoom.svg`.
+```sh
+npm start
+```
 
-Each `npm run work` picks up one pending job and exits. It prints `idle`
-when the queue is empty. If rendering stops early, rerun the worker.
-The bot, sender and view identify the job. Repeating a completed command
-can send the same file again.
+Send `/fractal`. The handler waits for SQLite to save the request and replies
+`Queued`. Try `/start` while you wait. The worker checks the queue on its own,
+renders one image at a time and stays running between jobs. When idle it can
+wait up to ten seconds before checking again.
 
-Keep `first-job/` private on persistent storage shared by the bot and worker.
-It contains IDs and results. This example is for a small private bot. For
-a public bot, limit access and request rates, automate pickup and plan
-how long to retain jobs.
+After the worker prints `Completed 1.`, repeat `/fractal` to get `whole.svg`.
+Try `/fractal zoom` for a second view. The same worker picks it up. Repeat
+`/fractal zoom` when it's ready to get `zoom.svg`.
+
+### Keep both running on a VPS
+
+Have your process manager start and supervise two services at boot. Give
+both the same working directory and access to the same private queue.
+Run these commands directly so Node receives the stop signals.
+
+- `node main.mjs` runs the bot. Give only this service `BOT_TOKEN`.
+- `node first-job/worker.mjs serve` runs the worker. It picks up new requests
+  automatically, even after you disconnect from SSH.
+
+SIGTERM stops long polling in the bot and stops new pickups in the worker.
+Give the worker loop more than 30 seconds to shut down so a running job
+can finish within its default limit. Pending work survives a restart.
+If a render fails, check `node first-job/worker.mjs pending` before
+restarting the worker.
+
+Keep `first-job/` private and persistent across restarts. It contains IDs
+and results. The bot, sender and view identify a request. Repeating a
+completed command sends the saved file again without another render.
+For a public bot, limit access and request rates and plan how long to
+retain jobs.

@@ -3,12 +3,12 @@
     "scripts": {
         "start": "node main.mjs",
         "setup": "primitive-first-worker --init --from ./render.mjs#render",
-        "work": "node first-job/worker.mjs work-next"
+        "work": "node first-job/worker.mjs serve"
     },
     "dependencies": {
         "grammy": "1.48.0"
     },
     "devDependencies": {
-        "@primitivesystemsdev/first-worker": "0.3.0"
+        "@primitivesystemsdev/first-worker": "0.5.0"
     }
 }
