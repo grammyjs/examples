@@ -86,8 +86,8 @@ and
 
 ## [Queued File Generation (Node.js) »](./setups/queued-fractal)
 
-Queue a fractal from a private chat, render it in a separate process and
-repeat the command to receive the SVG, even after the bot restarts.
+Queue a fractal from a private chat and collect the SVG after a separate
+process renders it. Use a laptop or VPS with a persistent local disk.
 
 ## [Deno Deploy Example »](./setups/deno-deploy)
 

@@ -20,23 +20,31 @@ fractals.command('fractal', async ctx => {
     // a job ID from the message or send the user's message to the renderer.
     const id = `fractal-${ctx.me.id}-${ctx.from.id}-${view}`
     const input = Buffer.from(JSON.stringify(view))
+    // Wait only for SQLite to save or find the request. Only `npm run work`
+    // in the other terminal can call render(). It needn't even be running.
     const saved = await requestJob(id, input)
     if (!saved.ok) return ctx.reply('Could not confirm the request. Try again.')
     if (saved.receipt.status === 'pending') {
         return ctx.reply(`Queued. Repeat /fractal ${view} later for the file.`)
     }
 
-    // Only read a completed result. The worker runs in a separate process.
-    let svg
+    // A later command found a finished image.
+    const svg = await readSavedImage(id)
+    if (!svg) return ctx.reply('Could not read the image. Try again later.')
+    return ctx.replyWithDocument(new InputFile(svg, `${view}.svg`))
+})
+
+// The CLI's `result` command reads an existing row in read-only mode.
+// It never picks up a pending job or waits for the renderer to finish.
+async function readSavedImage(id) {
     try {
         const args = [worker, 'result', id]
         const { stdout } = await run(process.execPath, args, {
             env: {},
             timeout: 5000,
         })
-        svg = Buffer.from(JSON.parse(stdout))
+        return Buffer.from(JSON.parse(stdout))
     } catch {
-        return ctx.reply('Could not read the image. Try again later.')
+        return null
     }
-    return ctx.replyWithDocument(new InputFile(svg, `${view}.svg`))
-})
+}

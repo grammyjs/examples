@@ -5,6 +5,13 @@ process renders the SVG. Send the same command again to receive the file
 with [`replyWithDocument`](https://grammy.dev/guide/files), even if the
 bot restarted in between.
 
+### Where this works
+
+Run the bot and worker on the same laptop or VPS with a persistent local
+disk. Both processes need the same SQLite file. This example uses long
+polling and won't work on a serverless host with temporary or read-only
+storage.
+
 ### Start the bot
 
 Use Node 24.20 or newer on the 24.x line and npm 11. From this directory
@@ -27,8 +34,10 @@ your shell to your bot’s token, keep it private and run
 npm start
 ```
 
-Open a private chat with your bot and send `/fractal`. Wait for the
-`Queued` reply. Repeating the command leaves one pending job.
+Leave the worker stopped. Send `/fractal` in a private chat. You'll get
+`Queued` as soon as SQLite saves the request. Send `/start` to see the bot
+answer while the image is still pending. Repeating `/fractal` leaves
+one pending job.
 
 ### Render the file
 
@@ -38,9 +47,13 @@ Open a second terminal in the same directory. The worker needs no bot token.
 npm run work
 ```
 
-Once the worker prints `succeeded`, send `/fractal` again to receive
-`whole.svg`. To try another view, send `/fractal zoom`, run the worker
-again and repeat `/fractal zoom` to receive `zoom.svg`.
+Only this command runs `render()`. Once it prints `succeeded` and exits,
+send `/fractal` again. The bot finds the completed request and uses
+`worker.mjs result` to read the saved SVG from SQLite. It sends
+`whole.svg` without starting another render.
+
+To try another view, send `/fractal zoom`, run the worker again and
+repeat `/fractal zoom` to receive `zoom.svg`.
 
 Each `npm run work` picks up one pending job and exits. It prints `idle`
 when the queue is empty. If rendering stops early, rerun the worker.
